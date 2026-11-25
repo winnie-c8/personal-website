@@ -503,7 +503,7 @@ let vinesDone = false;
     ".stamp-frame",
     ".about-dark-block",
     ".about-traits li",
-    ".skill",
+    ".skill-cat",
   ].join(","));
 
   // Once at least 15% of a piece is on screen, fade it in and stop watching it.
@@ -512,12 +512,12 @@ let vinesDone = false;
   let firstBatch = true;
   const observer = new IntersectionObserver((entries) => {
     let i = 0;
-    let skillCount = 0;  // skill boxes appearing in this batch, counted left to right
+    let skillCount = 0;  // skill categories appearing in this batch, counted top to bottom
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
-      if (entry.target.classList.contains("skill")) {
-        // Skill boxes always go one by one, left to right, 0.2s apart.
-        // (Entries arrive in page order, which is left to right along each row.)
+      if (entry.target.classList.contains("skill-cat")) {
+        // Skill categories always go one by one, top to bottom, 0.2s apart.
+        // (Entries arrive in page order.)
         entry.target.style.transitionDelay = `${0.2 * skillCount++}s`;
       } else if (firstBatch) {
         entry.target.style.transitionDelay = `${0.15 * i++}s`;
@@ -534,3 +534,13 @@ let vinesDone = false;
     items.forEach((el) => observer.observe(el));
   }));
 })();
+
+// About page skills: clicking a category's name slides its row of skills open
+// (or closed again). The sliding itself is done in styles.css; this just flips
+// aria-expanded, which the CSS watches and screen readers announce.
+document.querySelectorAll(".skill-cat-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", String(open));
+  });
+});

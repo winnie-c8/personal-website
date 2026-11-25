@@ -1054,13 +1054,13 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   color: var(--about-dark);
 }
 
-/* The page. --u is "one Figma pixel" at the current width (the Figma frame is 1532 wide),
+/* The page. --u is "one Figma pixel" at the current width (the Figma frame is 1440 wide),
    so calc(100 * var(--u)) = 100 Figma px. Everything sized with --u grows and shrinks with the screen. */
 .about {
   position: relative;
   container-type: inline-size;
   overflow: hidden;
-  --u: calc(100cqw / 1532);
+  --u: calc(100cqw / 1440);
   padding-bottom: calc(150 * var(--u));
 }
 
@@ -1071,7 +1071,7 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 .about-deco { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .about-deco > * {
   position: absolute;
-  left: calc(var(--x) / 1532 * 100%);
+  left: calc(var(--x) / 1440 * 100%);
   top: calc(var(--y) * var(--u));
   width: calc(var(--w) * var(--u));
   height: calc(var(--h) * var(--u));
@@ -1083,6 +1083,8 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 /* Solid colour blocks; .torn wobbles the edges using the SVG filter in about.html */
 .block--light { background: var(--about-light); }
 .block--dark  { background: var(--about-dark); }
+/* Block behind the selfie: light green fading into yellow towards the bottom right */
+.block--gradient { background: linear-gradient(128.45deg, var(--about-light) 47.245%, var(--about-yellow) 88.3%); }
 .torn { filter: url(#torn); }
 
 /* Dot patterns: a small circle repeated on a grid. Change --dot to recolour. */
@@ -1096,16 +1098,17 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 
 /* ----- Top section: two columns -----
    The column widths are the Figma proportions: 177 margin, 579 left column,
-   49 gap, 561 right column, 166 margin. fr units keep those ratios at any width. */
+   49 gap, 561 right column, 74 margin. fr units keep those ratios at any width. */
 .about-intro {
   position: relative;
-  z-index: 2;   /* above the skills section, whose top edge overlaps the "contact me" / "resume" links */
+  z-index: 2;   /* above the skills section */
   display: grid;
-  grid-template-columns: 177fr 579fr 49fr 561fr 166fr;
+  grid-template-columns: 177fr 579fr 49fr 561fr 74fr;
   align-items: start;
 }
-.about-left  { grid-column: 2; padding-top: calc(142 * var(--u)); position: relative; z-index: 0; }
-.about-right { grid-column: 4; }
+.about-left  { grid-column: 2; position: relative; z-index: 0; }
+/* The bio starts 165 down, level with the top of the cafe stamp's photo */
+.about-right { grid-column: 4; padding-top: calc(165 * var(--u)); }
 
 /* Stamp frame + photo: both sit in the same grid cell so they overlap,
    and the photo window is placed inside the frame using Figma's margins.
@@ -1162,7 +1165,9 @@ html:has(.project-dialog[open]) { overflow: hidden; }
 }
 
 /* Two photos that overlap: selfie at the top right, garden at the bottom left.
-   The box is 540 x 515 and starts 144 left of the right column (it pokes into the gap). */
+   The box is 540 x 515 and starts 144 left of the right column (it pokes into the gap).
+   It starts 56 below the bio box (so its top is at 767, like Figma). The skills section
+   starts below whichever column ends lower, which is this one, so it always clears the photos. */
 .photo-pair {
   display: grid;
   width: calc(540 / 561 * 100%);
@@ -1184,8 +1189,9 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   color: var(--about-dark);
   text-shadow: calc(4 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u)) #e6c761;
 }
-/* "about me" sits just right of the bio's left edge, as in Figma */
-.about-right > .about-title { margin-left: calc(15 / 561 * 100%); }
+/* "about me" sits at the top of the left column, over the green strip and just above
+   the cafe stamp (9 in from the stamp's left edge, 18 of space above the stamp) */
+.about-left > .about-title { margin: calc(-6 * var(--u)) 0 calc(18 * var(--u)) calc(9 / 579 * 100%); }
 .about-title--skills {
   color: var(--about-yellow);
   text-shadow: calc(4 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)) #91720c;
@@ -1199,6 +1205,7 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   position: relative;
   z-index: 3;                       /* sits in front of the leaf branch */
   line-height: normal;
+  min-height: calc(546 * var(--u));  /* the bio box ends at 711, like Figma, so the photos below stay put */
 }
 .about-bio p { margin: 0; }
 /* blank line between paragraphs */
@@ -1242,53 +1249,153 @@ html:has(.project-dialog[open]) { overflow: hidden; }
   line-height: calc(50 * var(--u));
 }
 
-/* Skills section: title, then the grid centred on the page */
+/* Skills section: title, then the category rows. Starts 108 in from the left edge, like Figma. */
 .about-skills {
   position: relative;
   z-index: 1;
-  width: calc(1196 / 1532 * 100%);
-  margin: calc(20 * var(--u)) auto 0;   /* gap above "skills"; raise to move it further down */
+  width: calc(1196 * var(--u));
+  margin: calc(60 * var(--u)) 0 0 calc(108 * var(--u));   /* first number: gap between the garden photo and "skills"; raise to move it further down */
 }
-/* Skills: 5 columns of 172px squares, 256px apart, rows 280px apart */
-.skills-grid {
-  margin: calc(20 * var(--u)) 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(5, calc(172 * var(--u)));
-  column-gap: calc(84 * var(--u));
-  row-gap: calc(50 * var(--u));
-  font-size: calc(30 * var(--u));
-  line-height: calc(50 * var(--u));
+/* "skills" is centred over the boxes, which are centred on the light green strip:
+   same width and same left offset as the boxes, with the text centred inside */
+.about-title--skills {
+  width: calc(330 * var(--u));
+  margin-left: calc(53.5 * var(--u));
   text-align: center;
 }
-/* Cream square with the logo centred inside */
-.skill-icon {
+
+/* The category rows, stacked with a gap between them */
+.skill-cats {
+  margin: calc(40 * var(--u)) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;   /* each rectangle is only as wide as it needs to be */
+  gap: calc(36 * var(--u));
+  /* Centres the closed boxes on the light green strip behind them (strip centre is
+     326.5 from the page edge; the section starts at 108 and each box is 330 wide) */
+  padding-left: calc(53.5 * var(--u));
+}
+
+/* One category: a solid dark green box with a yellow dotted "shadow" peeking out
+   at the bottom right. Closed, it's just the name; open, the panel on its right
+   slides out and the box (and its dotted shadow) grows sideways. */
+.skill-cat {
+  position: relative;
+  z-index: 0;   /* keeps the dotted shadow below this box but above the page behind */
+  display: flex;
+  align-items: stretch;
+  background: var(--about-dark);
+  color: var(--about-cream);
+}
+/* The dotted shadow: same size as the box, shifted 14 right and 14 down, tucked behind it */
+.skill-cat::before {
+  content: "";
+  position: absolute;
+  inset: calc(14 * var(--u)) calc(-14 * var(--u)) calc(-14 * var(--u)) calc(14 * var(--u));
+  z-index: -1;
+  background-image: radial-gradient(circle, var(--about-yellow) 32%, transparent 36%);
+  background-size: calc(10 * var(--u)) calc(10 * var(--u));
+}
+
+/* The category name: a button you click to open/close. Fixed width so every
+   row's panel starts at the same spot. */
+.skill-cat-btn {
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: center;
-  aspect-ratio: 1;
-  padding: calc(16 * var(--u));
-  background: #feffe3;
+  justify-content: space-between;
+  gap: calc(20 * var(--u));
+  width: calc(330 * var(--u));
+  padding: calc(22 * var(--u)) calc(28 * var(--u));
+  white-space: nowrap;   /* keeps "tools & frameworks" on one line */
+  border: 0;
+  background: var(--about-dark);   /* the box colour, so the dotted shadow stays hidden behind it */
+  color: inherit;
+  font: inherit;
+  font-size: calc(27 * var(--u));
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease;
 }
-/* Logo: as big as fits in the square without stretching */
-.skill-icon img {
-  display: block;
-  width: 100%;
+.skill-cat-btn:hover,
+.skill-cat-btn:focus-visible { color: var(--about-yellow); }
+.skill-cat-btn:focus-visible { outline: calc(3 * var(--u)) solid var(--about-yellow); outline-offset: calc(4 * var(--u)); }
+/* Arrow points right when closed, and spins to point back left when open */
+.skill-cat-arrow {
+  display: inline-block;
+  transition: transform 0.4s ease;
+}
+.skill-cat-btn:hover .skill-cat-arrow { transform: translateX(calc(4 * var(--u))); }
+.skill-cat-btn[aria-expanded="true"] .skill-cat-arrow { transform: rotate(180deg); }
+
+/* The panel with the logos. Closed it has no width; open it slides out to the right.
+   visibility hides the closed logos from the Tab key and screen readers too
+   (it waits for the slide to finish before hiding, so closing still animates). */
+.skill-cat-panel {
+  max-width: 0;
+  overflow: hidden;
+  visibility: hidden;
+  background: var(--about-dark);
+  transition: max-width 0.5s ease, visibility 0s linear 0.5s;
+}
+.skill-cat-btn[aria-expanded="true"] + .skill-cat-panel {
+  max-width: calc(860 * var(--u));
+  visibility: visible;
+  transition: max-width 0.5s ease, visibility 0s;
+}
+
+/* The row of skills inside: small logo, name, then time in lighter green.
+   A dashed line separates them from the category name. */
+.skill-list {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(30 * var(--u));
+  margin: 0;
+  padding: calc(14 * var(--u)) calc(30 * var(--u));
   height: 100%;
-  object-fit: contain;
-  /* multiply makes the white behind a logo take on the cream box colour */
-  mix-blend-mode: multiply;
+  box-sizing: border-box;
+  border-left: calc(3 * var(--u)) dashed var(--about-light);
+  list-style: none;
+  white-space: nowrap;   /* stays on one line while it slides open */
 }
-/* The Figma logo image is wide with lots of empty space, so it fills the
-   whole square edge to edge and trims the extra space instead */
-.skill-icon:has(.skill-logo-fill) { padding: 0; }
-.skill-icon img.skill-logo-fill { object-fit: cover; }
-/* Under each square: the skill name, then the time on the line below, packed a bit closer */
-.skill-name,
-.skill-years { display: block; line-height: calc(34 * var(--u)); }
-.skill-name { padding-top: calc(8 * var(--u)); }
-.skill-years { color: var(--about-mid); }   /* time in the lighter green */
+.skill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: calc(70 * var(--u));
+  text-align: center;
+}
+/* Each logo sits on a small cream tile so it stands out against the dark green */
+.skill-tile {
+  display: block;
+  padding: calc(6 * var(--u));
+  background: var(--about-cream);
+}
+/* Small logo, as big as fits in a 48 x 48 box without stretching */
+.skill img {
+  display: block;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  object-fit: contain;
+  mix-blend-mode: multiply;   /* white behind a logo takes on the cream tile colour */
+}
+/* The Figma logo image is wide with lots of empty space, so it's zoomed in to fill the box */
+.skill img.skill-logo-fill { object-fit: cover; }
+/* The Java image has a lot of empty space around the logo, so it's drawn a bit bigger */
+.skill img.skill-logo-zoom { transform: scale(1.5); }
+.skill-name {
+  margin-top: calc(6 * var(--u));
+  font-size: calc(20 * var(--u));
+  line-height: 1.2;
+}
+.skill-years {
+  font-size: calc(16 * var(--u));
+  line-height: 1.2;
+  color: var(--about-light);   /* time in light green */
+}
 
 /* ---------- Projects page loading ----------
    Flowers and lily pads stay closed until the page is ready, then the ones
@@ -1332,7 +1439,7 @@ html.is-loading .deco.is-in {
 /* ---------- About page: phones and small tablets ----------
    Below 1000px the two-column layout would make the text too small to read, so
    everything drops into one centred column, top to bottom. Sizes still scale with
-   the screen: --u is now based on a 640-wide design instead of 1532. */
+   the screen: --u is now based on a 640-wide design instead of 1440. */
 @media (max-width: 1000px) {
   .about {
     --u: calc(100cqw / 640);
@@ -1352,8 +1459,9 @@ html.is-loading .deco.is-in {
     margin-inline: auto;
   }
   .about-left, .about-right { display: contents; }
-  .about-right > .about-title { order: 1; margin: 0; }
-  .about-bio                  { order: 2; }
+  .about-left > .about-title  { order: 1; margin: 0; }
+  .about-right                { padding-top: 0; }
+  .about-bio                  { order: 2; min-height: 0; }
   .stamp-frame--cafe          { order: 3; width: 100%; }
   .about-traits               { order: 4; }
   .photo-pair                 { order: 5; }
@@ -1371,24 +1479,27 @@ html.is-loading .deco.is-in {
   .photo-pair { width: 100%; margin: 0; }
 
   .about-skills { width: 100%; max-width: 640px; margin: calc(60 * var(--u)) auto 0; text-align: center; }
-  /* Skills: 3 squares per row, sharing the column width */
-  /* minmax(0, 1fr) makes every column exactly the same width, even when a long
-     name like "javascript" would otherwise push its column (and box) wider */
-  .skills-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: calc(36 * var(--u));
-    row-gap: calc(36 * var(--u));
-    font-size: 1rem;
+  .about-title--skills { width: auto; margin-left: 0; }
+  /* Skills: the rectangles fill the column and open downwards instead of sideways */
+  .skill-cats { align-items: stretch; margin-top: calc(30 * var(--u)); padding: 0 14px 14px 0; text-align: left; }
+  .skill-cat { flex-direction: column; }
+  .skill-cat-btn { width: auto; font-size: 1.2rem; padding: 0.8rem 1.1rem; }
+  .skill-cat-btn[aria-expanded="true"] .skill-cat-arrow { transform: rotate(90deg); }
+  .skill-cat-panel { max-width: none; max-height: 0; transition: max-height 0.5s ease, visibility 0s linear 0.5s; }
+  .skill-cat-btn[aria-expanded="true"] + .skill-cat-panel { max-width: none; max-height: 30rem; transition: max-height 0.5s ease, visibility 0s; }
+  .skill-list {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 1.25rem;
+    padding: 0.9rem;
+    border-left: 0;
+    border-top: 2px dashed var(--about-light);
+    white-space: normal;
   }
-  /* Padding as a share of the box, so logos stay a good size inside smaller boxes */
-  .skill-icon { padding: 10%; }
-  /* Smaller, tighter text under the boxes so the long names fit on one line */
-  .skill-name,
-  .skill-years { line-height: 1.4; }
-}
-/* Tablets in the one-column layout: skills fit 5 across (2 even rows) */
-@media (min-width: 600px) and (max-width: 1000px) {
-  .skills-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .skill { min-width: 4.5rem; }
+  .skill img { width: 2.5rem; height: 2.5rem; }
+  .skill-name { font-size: 1rem; }
+  .skill-years { font-size: 0.85rem; }
 }
 
 /* ---------- About page: fade in on load and on scroll ----------
@@ -1404,7 +1515,7 @@ html.reveal-on :is(
   .stamp-frame,
   .about-dark-block,
   .about-traits li,
-  .skill
+  .skill-cat
 ) {
   opacity: 0;
   translate: 0 calc(30 * var(--u, 1px));
@@ -1418,7 +1529,7 @@ html.reveal-on :is(
   .stamp-frame,
   .about-dark-block,
   .about-traits li,
-  .skill
+  .skill-cat
 ).is-visible {
   opacity: 1;
   translate: 0 0;
@@ -1426,9 +1537,13 @@ html.reveal-on :is(
 /* People who prefer reduced motion: never hide anything */
 @media (prefers-reduced-motion: reduce) {
   html.reveal-on :is(.about-deco > *, .about-title, .about-bio p, .stamp-frame,
-                     .about-dark-block, .about-traits li, .skill) {
+                     .about-dark-block, .about-traits li, .skill-cat) {
     opacity: 1;
     translate: none;
     transition: none;
   }
+  /* skill categories open and close instantly instead of sliding */
+  .skill-cat-panel,
+  .skill-cat-btn[aria-expanded="true"] + .skill-cat-panel,
+  .skill-cat-arrow { transition: none; }
 }

@@ -64,7 +64,7 @@
     </div>
 
   <!-- Layout: the content flows in a grid whose column widths are proportions of the
-       Figma frame (177 : 579 : 49 : 561 : 166), so it stretches and shrinks with the screen.
+       Figma frame (177 : 579 : 49 : 561 : 74, 1440 wide), so it stretches and shrinks with the screen.
        Sizes use --u = one Figma pixel at the current page width.
        Only the background decorations (.about-deco) are layered behind, placed by percentage.
        Below 1000px wide, styles.css stacks everything into one column. -->
@@ -73,7 +73,7 @@
     <!-- ===== Background layer: decorations that sit behind everything ===== -->
     <div class="about-deco" aria-hidden="true">
       <!-- light green blocks (the torn tall strip and the block behind the selfies) -->
-      <div class="block block--light" style="--x:1040; --y:897;  --w:460; --h:271;"></div>
+      <div class="block block--gradient" style="--x:1040; --y:897;  --w:460; --h:271;"></div>
       <div class="block block--light torn" style="--x:112;  --y:-30;  --w:429; bottom:0; height:auto;"></div>
 
       <!-- dot patterns (drawn with CSS, see .dots in styles.css) -->
@@ -81,12 +81,13 @@
       <div class="dots dots--yellow" style="--x:1172; --y:1201; --w:216; --h:553;"></div>
       <div class="dots dots--light"  style="--x:623;  --y:1534; --w:298; --h:414;"></div>
       <img class="art" src="assets/about/dot-circle.svg" alt="" style="--x:485;  --y:1376; --w:248; --h:248;">
+      <img class="art" src="assets/about/dot-circle.svg" alt="" style="--x:237;  --y:498;  --w:248; --h:248;">
 
       <!-- spirals: each img uses the exact size of its exported SVG -->
-      <img class="art flip" src="assets/about/spiral-lightgreen-big.svg" alt="" style="--x:13; --y:1796; --w:159.7; --h:149.4;">
+      <img class="art flip" src="assets/about/spiral-lightgreen-big.svg" alt="" style="--x:-1.6; --y:1790; --w:159.7; --h:149.4;">
       <img class="art" src="assets/about/spiral-darkgreen-small.svg" alt="" style="--x:78;   --y:772;  --w:112.7; --h:110.7;">
-      <img class="art" src="assets/about/spiral-darkgreen-big.svg"  alt="" style="--x:1277; --y:1264;  --w:211;   --h:196.2;">
-      <img class="art" src="assets/about/spiral-darkgreen-small.svg" alt="" style="--x:64;   --y:1588; --w:112.7; --h:110.7;">
+      <img class="art" src="assets/about/spiral-darkgreen-big.svg"  alt="" style="--x:1264; --y:1258.7; --w:211;   --h:196.2;">
+      <img class="art" src="assets/about/spiral-darkgreen-small.svg" alt="" style="--x:49.7; --y:1582.3; --w:112.7; --h:110.7;">
       <img class="art" src="assets/about/spiral-lightgreen.svg"     alt="" style="--x:22;   --y:592;  --w:159.7; --h:149.4;">
       <img class="art" src="assets/about/spiral-yellow.svg"         alt="" style="--x:1291; --y:13;  --w:107.6; --h:118.5;">
       <img class="art" src="assets/about/spiral-yellow-big.svg"     alt="" style="--x:1316; --y:810;  --w:157.3; --h:158.8;">
@@ -94,8 +95,10 @@
 
     <section class="about-intro">
 
-      <!-- Left column: big photo stamp, dark square with the leaf, then the co-op text -->
+      <!-- Left column: title, big photo stamp, dark square with the leaf, then the co-op text -->
       <div class="about-left">
+        <h1 class="about-title">about me</h1>
+
         <!-- Stamp frame underneath, photo on top inside it -->
         <div class="stamp-frame stamp-frame--cafe">
           <img class="stamp-frame-art" src="assets/about/stamp-big.svg" alt="">
@@ -119,10 +122,8 @@
         </ul>
       </div>
 
-      <!-- Right column: title, bio, then the two overlapping photo stamps -->
+      <!-- Right column: bio, then the two overlapping photo stamps -->
       <div class="about-right">
-        <h1 class="about-title">about me</h1>
-
         <!-- EDIT HERE - YOUR BIO. Each paragraph is its own <p>. -->
         <div class="about-bio">
           <p>hi i'm winnie :)</p>
@@ -155,22 +156,51 @@
     <!-- ===== Skills ===== -->
     <section class="about-skills">
       <h2 class="about-title about-title--skills">skills</h2>
-    <!-- EDIT HERE - YOUR SKILLS: each card is a cream square with the logo inside,
-         and the line underneath says how long. Order and years match the Figma frame.
-         Under each square: the skill name, then the time on the line below. -->
-    <ul class="skills-grid">
-      <li class="skill"><span class="skill-icon"><img src="assets/about/skills/java.png" alt="Java"></span><span class="skill-name">java</span><span class="skill-years">4 years</span></li>
-      <li class="skill"><span class="skill-icon"><img src="assets/about/skills/python.png" alt="Python"></span><span class="skill-name">python</span><span class="skill-years">5 years</span></li>
-      <li class="skill"><span class="skill-icon"><img src="assets/about/skills/cpp.png" alt="C++"></span><span class="skill-name">c++</span><span class="skill-years">1 year</span></li>
-      <!-- the Figma image is wide with the logo in the middle, so it's cropped to fill the square -->
-      <li class="skill"><span class="skill-icon"><img class="skill-logo-fill" src="assets/about/skills/figma.png" alt="Figma"></span><span class="skill-name">figma</span><span class="skill-years">1 year</span></li>
-      <li class="skill"><span class="skill-icon"><img src="assets/about/skills/solidworks.svg" alt="SolidWorks"></span><span class="skill-name">solidworks</span><span class="skill-years">6 months</span></li>
-      <li class="skill"><span class="skill-icon"><img src="assets/about/skills/github.svg" alt="GitHub"></span><span class="skill-name">github</span><span class="skill-years">1 year</span></li>
-      <li class="skill"><span class="skill-icon"><img src="assets/about/skills/html.svg" alt="HTML"></span><span class="skill-name">HTML</span><span class="skill-years">5 years</span></li>
-      <li class="skill"><span class="skill-icon"><img src="assets/about/skills/css.svg" alt="CSS"></span><span class="skill-name">css</span><span class="skill-years">5 years</span></li>
-      <li class="skill"><span class="skill-icon"><img src="assets/about/skills/javascript.svg" alt="JavaScript"></span><span class="skill-name">javascript</span><span class="skill-years">1 year</span></li>
-      <li class="skill"><span class="skill-icon"><img src="assets/about/skills/react.svg" alt="React.js"></span><span class="skill-name">react.js</span><span class="skill-years">1 month</span></li>
-    </ul>
+      <!-- EDIT HERE - YOUR SKILLS, grouped by category. Each category is one rectangle:
+           click its name and it slides open to the right, showing small logos with the
+           skill name and how long underneath. (The opening and closing is in script.js.)
+           To add a skill, copy one <li class="skill"> line into the right category.
+           To add a category, copy a whole <li class="skill-cat"> block and give its
+           panel a new id (and the same id in the button's aria-controls). -->
+      <ul class="skill-cats">
+        <li class="skill-cat">
+          <button class="skill-cat-btn" type="button" aria-expanded="false" aria-controls="skills-code">
+            <span>coding languages</span><span class="skill-cat-arrow" aria-hidden="true">→</span>
+          </button>
+          <div class="skill-cat-panel" id="skills-code">
+            <ul class="skill-list">
+              <li class="skill"><span class="skill-tile"><img class="skill-logo-zoom" src="assets/about/skills/java.png" alt=""></span><span class="skill-name">java</span><span class="skill-years">4 years</span></li>
+              <li class="skill"><span class="skill-tile"><img src="assets/about/skills/python.png" alt=""></span><span class="skill-name">python</span><span class="skill-years">5 years</span></li>
+              <li class="skill"><span class="skill-tile"><img src="assets/about/skills/cpp.png" alt=""></span><span class="skill-name">c++</span><span class="skill-years">1 year</span></li>
+              <li class="skill"><span class="skill-tile"><img src="assets/about/skills/javascript.svg" alt=""></span><span class="skill-name">javascript</span><span class="skill-years">1 year</span></li>
+              <li class="skill"><span class="skill-tile"><img src="assets/about/skills/html.svg" alt=""></span><span class="skill-name">HTML</span><span class="skill-years">5 years</span></li>
+              <li class="skill"><span class="skill-tile"><img src="assets/about/skills/css.svg" alt=""></span><span class="skill-name">css</span><span class="skill-years">5 years</span></li>
+            </ul>
+          </div>
+        </li>
+        <li class="skill-cat">
+          <button class="skill-cat-btn" type="button" aria-expanded="false" aria-controls="skills-design">
+            <span>design</span><span class="skill-cat-arrow" aria-hidden="true">→</span>
+          </button>
+          <div class="skill-cat-panel" id="skills-design">
+            <ul class="skill-list">
+              <li class="skill"><span class="skill-tile"><img class="skill-logo-fill" src="assets/about/skills/figma.png" alt=""></span><span class="skill-name">figma</span><span class="skill-years">1 year</span></li>
+              <li class="skill"><span class="skill-tile"><img src="assets/about/skills/solidworks.svg" alt=""></span><span class="skill-name">solidworks</span><span class="skill-years">6 months</span></li>
+            </ul>
+          </div>
+        </li>
+        <li class="skill-cat">
+          <button class="skill-cat-btn" type="button" aria-expanded="false" aria-controls="skills-tools">
+            <span>tools & frameworks</span><span class="skill-cat-arrow" aria-hidden="true">→</span>
+          </button>
+          <div class="skill-cat-panel" id="skills-tools">
+            <ul class="skill-list">
+              <li class="skill"><span class="skill-tile"><img src="assets/about/skills/github.svg" alt=""></span><span class="skill-name">github</span><span class="skill-years">1 year</span></li>
+              <li class="skill"><span class="skill-tile"><img src="assets/about/skills/react.svg" alt=""></span><span class="skill-name">react.js</span><span class="skill-years">1 month</span></li>
+            </ul>
+          </div>
+        </li>
+      </ul>
     </section>
   </main>
   <!-- Makes the "lets connect!" dropdown open and close -->
