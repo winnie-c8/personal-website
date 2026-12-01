@@ -544,3 +544,144 @@ document.querySelectorAll(".skill-cat-btn").forEach((btn) => {
     btn.setAttribute("aria-expanded", String(open));
   });
 });
+
+// Gallery page: category cards and their pop-ups.
+// Each card's picture stack is built from the first 3 pieces in its pop-up, and the
+// "+6" count is how many more pieces there are, so each piece is only listed once
+// (in gallery.html's pop-ups). Clicking a stack opens its pop-up; clicking outside the
+// pop-up, the ×, or Esc closes it.
+(function () {
+  const stacks = document.querySelectorAll(".gallery-stack[data-dialog]");
+  if (!stacks.length) return;
+
+  // Pack one pop-up's collage. The board is a grid of tiny 4px rows; each piece is told
+  // how many rows to cover from its real height (plus one gap), so pieces of any
+  // shape stack neatly with even gaps. Re-run whenever sizes can change.
+  function pack(board) {
+    const style = getComputedStyle(board);
+    const rowSize = parseFloat(style.gridAutoRows) || 4;
+    const gap = parseFloat(style.columnGap) || 0;
+    [...board.children].forEach((item) => {
+      item.style.gridRowEnd = "";   // measure at its natural height first
+      const h = item.getBoundingClientRect().height;
+      item.style.gridRowEnd = "span " + Math.ceil((h + gap) / rowSize);
+    });
+  }
+
+  stacks.forEach((stack) => {
+    const dialog = document.getElementById(stack.dataset.dialog);
+    if (!dialog) return;
+    const board = dialog.querySelector(".gallery-board");
+    const pieces = [...dialog.querySelectorAll(".gallery-piece")];
+
+    // Build the stack back to front, so the 1st piece (the cover) ends up on top.
+    // A real piece is copied in as a picture; a placeholder becomes a grey card.
+    const layers = ["front", "back1", "back2"];
+    const shown = pieces.slice(0, 3);
+    for (let i = shown.length - 1; i >= 0; i--) {
+      const card = document.createElement("span");
+      card.className = "gallery-card gallery-card--" + layers[i];
+      const img = shown[i].querySelector("img");
+      if (img) {
+        const copy = img.cloneNode();
+        copy.alt = "";   // the button already says what it opens
+        copy.removeAttribute("loading");   // it's on the page, so load it straight away
+        card.appendChild(copy);
+      }
+      stack.appendChild(card);
+    }
+
+    // "+6" = pieces beyond the cover. Left empty if there are no others.
+    const count = stack.closest(".gallery-cat").querySelector(".gallery-count");
+    if (count && pieces.length > 1) count.textContent = "+" + (pieces.length - 1);
+
+    stack.addEventListener("click", () => {
+      dialog.showModal();
+      if (board) pack(board);
+    });
+
+    // Close when clicking outside the pop-up. Clicks on the dimmed backdrop are reported
+    // on the <dialog> itself; the position check makes sure it really was outside the box.
+    dialog.addEventListener("click", (e) => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      const outside = e.clientX < r.left || e.clientX > r.right ||
+                      e.clientY < r.top || e.clientY > r.bottom;
+      if (outside) dialog.close();
+    });
+
+    if (board) {
+      // Re-pack once each picture has loaded, and when the window changes size
+      board.querySelectorAll("img").forEach((img) => {
+        img.addEventListener("load", () => { if (dialog.open) pack(board); });
+      });
+      window.addEventListener("resize", () => { if (dialog.open) pack(board); });
+    }
+  });
+})();
+
+// Gallery page: click a piece in a pop-up to see it bigger, with its caption underneath.
+// One shared viewer (<dialog class="gallery-viewer"> in gallery.html) is filled with the
+// clicked piece and opened on top of the pop-up, with everything behind faded back.
+// The arrow buttons, or the left/right arrow keys, step through the other pieces in the
+// same category (wrapping round at the ends). Clicking anywhere except the picture and
+// the buttons, the ×, or Esc closes just the viewer.
+(function () {
+  const viewer = document.querySelector(".gallery-viewer");
+  if (!viewer) return;
+  const bigImg = viewer.querySelector(".gallery-viewer-img");
+  const caption = viewer.querySelector(".gallery-viewer-caption");
+  const prevBtn = viewer.querySelector(".gallery-viewer-nav--prev");
+  const nextBtn = viewer.querySelector(".gallery-viewer-nav--next");
+
+  let list = [];    // the pieces in the category being viewed
+  let index = 0;    // which one is showing
+
+  // Show piece number i of the current category
+  function show(i) {
+    index = (i + list.length) % list.length;   // wrap round at either end
+    const img = list[index];
+    bigImg.src = img.currentSrc || img.src;
+    bigImg.alt = img.alt;
+    caption.textContent = img.dataset.caption || "";
+  }
+
+  function enlarge(img) {
+    list = [...img.closest(".gallery-dialog").querySelectorAll(".gallery-piece img")];
+    const single = list.length < 2;
+    prevBtn.hidden = single;
+    nextBtn.hidden = single;
+    show(list.indexOf(img));
+    viewer.showModal();
+  }
+
+  document.querySelectorAll(".gallery-dialog .gallery-piece img").forEach((img) => {
+    // Reachable with Tab, and announced by screen readers as something to press
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.setAttribute("aria-label", "Enlarge: " + (img.dataset.caption || img.alt));
+    img.addEventListener("click", () => enlarge(img));
+    img.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();   // stop Space from scrolling the pop-up
+        enlarge(img);
+      }
+    });
+  });
+
+  prevBtn.addEventListener("click", () => show(index - 1));
+  nextBtn.addEventListener("click", () => show(index + 1));
+
+  // Left / right arrow keys while the viewer is open
+  viewer.addEventListener("keydown", (e) => {
+    if (list.length < 2) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); show(index - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); show(index + 1); }
+  });
+
+  // Close on a click anywhere except the picture and the arrow buttons
+  viewer.addEventListener("click", (e) => {
+    if (e.target === bigImg || e.target.closest(".gallery-viewer-nav")) return;
+    viewer.close();
+  });
+})();

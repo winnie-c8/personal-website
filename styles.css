@@ -345,6 +345,325 @@ a:focus-visible {
   font-size: clamp(2.5rem, 7vw, 5rem);
   margin: 0 0 1rem;
 }
+/* ---------- Gallery page ----------
+   From the Figma "gallery" frame: pale green page with a soft, blurry leaf-shadow
+   photo over it (assets/gallery/background.webp). */
+.gallery-page {
+  --gallery-dark: #4e6413;   /* title */
+  --gallery-mid: #697e1c;    /* subtitle */
+  /* The photo spans the full width and starts 84 above the top of the page, like Figma,
+     which hides its pale top edge. The pale green shows while it loads (or below it on a
+     very long page). */
+  background: #d4e8b9 url("assets/gallery/background.webp") no-repeat;
+  background-size: calc(1444 / 1440 * 100%) auto;
+  background-position: center calc(-84 / 1440 * 100vw);
+  color: var(--gallery-dark);
+}
+/* "back home" floats over the top-left corner, so the title can sit where Figma has it */
+.gallery-page .back { position: absolute; z-index: 5; }
+
+/* The page. --u is "one Figma pixel" at the current width (the frame is 1440 wide).
+   66 of space on each side, like Figma. */
+.gallery {
+  container-type: inline-size;
+  --u: calc(100cqw / 1440);
+  padding: calc(46 * var(--u)) calc(66 * var(--u)) calc(150 * var(--u));
+}
+/* Big title; max() keeps it readable on small screens */
+.gallery-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: normal;
+  font-size: max(calc(100 * var(--u)), 3rem);
+  line-height: 1.3;
+}
+.gallery-subtitle {
+  margin: calc(52 * var(--u)) 0 0;
+  color: var(--gallery-mid);
+  font-size: max(calc(35 * var(--u)), 1.05rem);
+  line-height: 1.2;
+}
+
+/* Category cards: 3 columns, 401 wide with 43 between them (Figma), starting 75 in */
+.gallery-cats {
+  margin: calc(40 * var(--u)) 0 0;
+  padding: 0 calc(10 * var(--u)) 0 calc(9 * var(--u));
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: calc(43 * var(--u));
+  row-gap: calc(60 * var(--u));
+}
+
+/* The clickable picture stack. Its pieces (added by script.js) sit exactly on top of
+   each other, so only the front one shows until you hover. */
+.gallery-stack {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 401 / 255;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.gallery-stack:focus-visible { outline: 3px solid var(--gallery-dark); outline-offset: 6px; }
+.gallery-card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #d9d9d9;   /* grey stand-in colour until there's a picture */
+  box-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(38, 65, 18, 0.18);
+  transform-origin: 50% 100%;   /* fan out from the bottom middle, like a hand of cards */
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.gallery-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The two pieces behind the front one: slightly darker grey stand-ins, so the fan shows */
+.gallery-card--back1 { background: #cbcbcb; }
+.gallery-card--back2 { background: #bdbdbd; }
+
+/* Hover (or Tab to it): the back pieces fan out left and right, the front lifts a little */
+.gallery-stack:hover .gallery-card--back1,
+.gallery-stack:focus-visible .gallery-card--back1 { transform: translate(-7%, -3%) rotate(-6deg); }
+.gallery-stack:hover .gallery-card--back2,
+.gallery-stack:focus-visible .gallery-card--back2 { transform: translate(7%, -3%) rotate(6deg); }
+.gallery-stack:hover .gallery-card--front,
+.gallery-stack:focus-visible .gallery-card--front { transform: translateY(-3%); }
+
+/* Under the stack: title on the left, "+6" on the right, then the description */
+.gallery-cat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-top: calc(21 * var(--u));
+}
+.gallery-cat-title {
+  margin: 0;
+  font-family: var(--font-text);
+  font-weight: normal;
+  font-size: max(calc(35 * var(--u)), 1.25rem);
+  line-height: 1;
+  color: #264112;
+}
+.gallery-count {
+  font-size: max(calc(35 * var(--u)), 1.25rem);
+  line-height: 1;
+  color: var(--gallery-mid);
+}
+.gallery-cat-desc {
+  width: calc(389 / 401 * 100%);
+  margin: calc(8 * var(--u)) 0 0;
+  font-family: var(--font-popup);   /* Tommy, like Figma */
+  font-size: max(calc(20 * var(--u)), 0.9rem);
+  line-height: 1.2;
+  color: var(--gallery-mid);
+}
+
+/* ----- Category pop-up (Figma "Desktop - 3"): a dark collage in a centred box ----- */
+.gallery-dialog {
+  /* Colours (sketchbook pages, blue-grey). Other categories swap these, see below. */
+  --pop-bg: #2c3d47;      /* background */
+  --pop-text: #deeaff;    /* title */
+  --pop-muted: #7f94b9;   /* description */
+  width: min(92vw, 70rem);
+  max-width: none;
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 0;
+  border: 0;
+  background: var(--pop-bg);
+  color: var(--pop-text);
+  overflow: hidden;
+}
+/* Digital art (Figma "Desktop - 4"): dark brown with burnt orange */
+.gallery-dialog--digital {
+  --pop-bg: #48200d;
+  --pop-text: #cd4313;
+  --pop-muted: #9f5033;
+}
+/* The page behind is dimmed and softly blurred */
+.gallery-dialog::backdrop {
+  background: rgba(16, 24, 30, 0.6);
+  backdrop-filter: blur(3px);
+}
+/* Eases in, rising slightly (same animation as the project pop-ups) */
+.gallery-dialog[open] { animation: dialog-in 0.4s ease; }
+/* The inside scrolls on its own, without scrolling the page behind.
+   --u is one Figma pixel, scaled so the 1440-wide Figma frame fits the box. */
+.gallery-dialog-body {
+  max-height: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+  --u: calc(100cqw / 1440);
+  padding: calc(28 * var(--u)) calc(26 * var(--u)) calc(60 * var(--u)) calc(21 * var(--u));
+}
+/* Round light × in the top-right corner, staying put while the collage scrolls
+   (the pop-up's × sits in the box's corner, the enlarged view's in the screen's corner) */
+.gallery-dialog-close { position: absolute; top: 0.75rem; right: 0.75rem; }
+.gallery-viewer-close { position: fixed; top: 1rem; right: 1rem; }
+.gallery-dialog-close,
+.gallery-viewer-close {
+  z-index: 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pop-text, #deeaff);
+  color: var(--pop-bg, #2c3d47);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.gallery-dialog-close:focus-visible,
+.gallery-viewer-close:focus-visible { outline: 3px solid #f5dd43; outline-offset: 3px; }
+
+/* The collage: 6 thin columns; a normal piece spans 2 (a third of the width),
+   a wide piece spans 3 (half). script.js sets how many tiny 4px rows each piece covers
+   from its height, so pieces of any shape pack together like a pinboard, with the
+   gaps between them the same as the gaps between columns. */
+.gallery-board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 4px;
+  grid-auto-flow: dense;   /* fill holes higher up before starting lower */
+  column-gap: calc(37 * var(--u));
+}
+.gallery-board > * { align-self: start; grid-column: span 2; }
+.gallery-board > .gallery-piece--wide { grid-column: span 3; }
+/* The cover (first piece) is always top left, with the title block straight under it */
+.gallery-board > :first-child,
+.gallery-board > .gallery-intro { grid-column: 1 / span 2; }
+/* ...or, with "gallery-board--intro-middle", the title block goes in the middle column */
+.gallery-board--intro-middle > .gallery-intro { grid-column: 3 / span 2; }
+
+.gallery-piece { margin: 0; }
+.gallery-piece img {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: zoom-in;
+  /* a see-through outline is always there, so it can fade in on hover */
+  outline: 1px dotted transparent;
+  outline-offset: 4px;
+  transition: outline-color 0.2s ease;
+}
+/* Hover: a faint dotted white outline shows it can be opened bigger (the piece doesn't move) */
+.gallery-piece img:hover { outline-color: rgba(255, 255, 255, 0.45); }
+/* Keyboard (Tab): a clearer yellow outline, so you can see where you are */
+.gallery-piece img:focus-visible { outline: 3px solid #f5dd43; outline-offset: 3px; }
+/* Grey stand-in, same shape as the cards */
+.gallery-piece--placeholder { aspect-ratio: 401 / 255; background: #46596a; }
+
+/* Title + description under the cover */
+.gallery-intro { padding: calc(23 * var(--u)) 0 0 calc(21 * var(--u)); }
+.gallery-dialog h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: normal;
+  font-size: max(calc(80 * var(--u)), 2.2rem);
+  line-height: 1;
+  color: var(--pop-text);
+}
+.gallery-dialog-desc {
+  max-width: 13em;
+  margin: calc(40 * var(--u)) 0 0;
+  font-size: max(calc(30 * var(--u)), 1.05rem);
+  line-height: 1.2;
+  color: var(--pop-muted);
+}
+
+/* While a pop-up is open, stop the page behind it from scrolling */
+html:has(.gallery-dialog[open]) { overflow: hidden; }
+
+/* ----- Enlarged view: one piece big, with its caption underneath ----- */
+.gallery-viewer {
+  max-width: 94vw;
+  max-height: 94vh;
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+/* The collage behind fades right back so the piece stands out */
+.gallery-viewer::backdrop { background: rgba(16, 24, 30, 0.88); }
+/* Opening: the overlay just fades in, and the picture itself does the rise. (Moving the whole
+   viewer would make the arrow and × buttons start out on the picture, then jump to the
+   screen edges once the movement ends.) */
+.gallery-viewer[open] { animation: viewer-fade 0.3s ease; }
+.gallery-viewer[open] figure { animation: dialog-in 0.3s ease; }
+@keyframes viewer-fade { from { opacity: 0; } }
+.gallery-viewer figure { margin: 0; text-align: center; }
+.gallery-viewer-img {
+  display: block;
+  max-width: 90vw;
+  max-height: 82vh;
+  max-height: 82dvh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+.gallery-viewer-caption {
+  margin-top: 0.9rem;
+  font-size: clamp(1rem, 1.6vw, 1.3rem);
+  color: #deeaff;
+}
+.gallery-viewer-caption:empty { display: none; }
+/* Small round arrows on the left and right edges of the screen, to step through the category */
+.gallery-viewer-nav {
+  position: fixed;
+  top: 50%;
+  translate: 0 -50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(222, 234, 255, 0.85);
+  color: #2c3d47;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.gallery-viewer-nav:hover { background: #deeaff; }
+.gallery-viewer-nav:focus-visible { outline: 3px solid #f5dd43; outline-offset: 3px; }
+.gallery-viewer-nav--prev { left: 1rem; }
+.gallery-viewer-nav--next { right: 1rem; }
+.gallery-viewer-nav[hidden] { display: none; }   /* only one piece: no arrows */
+
+@media (max-width: 900px) {
+  .gallery { padding-top: 4.5rem; }   /* room for "back home" and "lets connect!" */
+  .gallery-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; row-gap: 2.25rem; padding: 0; }
+  .gallery-cat-head { margin-top: 0.9rem; }
+  /* Pop-up: 2 columns; the cover, title and wide pieces take the full width */
+  .gallery-dialog-body { padding: 4rem 1rem 2rem; }
+  .gallery-board { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+  .gallery-board > * { grid-column: span 1; }
+  .gallery-board > .gallery-piece--wide,
+  .gallery-board > :first-child,
+  .gallery-board > .gallery-intro,
+  .gallery-board--intro-middle > .gallery-intro { grid-column: 1 / -1; }
+  .gallery-intro { padding: 0.75rem 0 0; }
+  .gallery-dialog-desc { max-width: none; margin-top: 0.6rem; }
+}
+@media (max-width: 560px) {
+  .gallery-cats { grid-template-columns: 1fr; }
+  .gallery-board { grid-template-columns: 1fr; }
+  .gallery-board > * { grid-column: 1 / -1; }
+}
+/* Less motion: no swinging, lifting or easing in */
+@media (prefers-reduced-motion: reduce) {
+  .gallery-card,
+  .gallery-piece img,
+  .gallery-viewer-nav { transition: none; }
+  .gallery-dialog[open],
+  .gallery-viewer[open],
+  .gallery-viewer[open] figure { animation: none; }
+}
+
 /* ---------- Projects page ---------- */
 .projects-page {
   --stamp-yellow: #e9c46a;

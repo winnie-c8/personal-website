@@ -11,7 +11,7 @@
   <link rel="preload" href="fonts/Cweyons-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="page">
+<body class="page gallery-page">
   <a class="back" href="index.html">back home</a>
     <!-- Top-right menu -->
     <div class="connect">
@@ -48,10 +48,224 @@
         </li>
       </ul>
     </div>
-  <main class="page-content">
-    <h1>gallery</h1>
-    <p>coming soon!</p>
+  <!-- Layout from the Figma "gallery" frame (1440 wide): title and subtitle at the top left,
+       then one card per category in 3 columns. Sizes use --u = one Figma pixel at the current
+       page width, so everything scales with the screen. Below 900px it drops to 2 columns,
+       and below 560px to 1.
+       Each card is a little stack of that category's first 3 pieces: hovering fans them out,
+       and clicking opens the category's pop-up (further down) with every piece in it. -->
+  <main class="gallery">
+    <h1 class="gallery-title">gallery</h1>
+    <p class="gallery-subtitle">a collection of some of my works :)</p>
+
+    <!-- EDIT HERE - CATEGORY CARDS: title and description for each category.
+         The picture stack and the "+6" count are filled in automatically (script.js) from the
+         pieces in that category's pop-up below, so you never list a piece twice.
+         Each card's data-dialog must match the id of its pop-up. -->
+    <ul class="gallery-cats">
+      <li class="gallery-cat">
+        <button class="gallery-stack" type="button" data-dialog="gallery-sketchbook" aria-haspopup="dialog" aria-label="see all sketchbook pages"></button>
+        <div class="gallery-cat-head">
+          <h2 class="gallery-cat-title">sketchbook pages</h2>
+          <span class="gallery-count" aria-hidden="true"></span>
+        </div>
+        <p class="gallery-cat-desc">paper sketches + pencil, pen, or fountain pen + water brush</p>
+      </li>
+      <li class="gallery-cat">
+        <button class="gallery-stack" type="button" data-dialog="gallery-digital" aria-haspopup="dialog" aria-label="see all digital art"></button>
+        <div class="gallery-cat-head">
+          <h2 class="gallery-cat-title">digital art</h2>
+          <span class="gallery-count" aria-hidden="true"></span>
+        </div>
+        <p class="gallery-cat-desc">full coloured illustrations on procreate</p>
+      </li>
+      <li class="gallery-cat">
+        <button class="gallery-stack" type="button" data-dialog="gallery-fibre" aria-haspopup="dialog" aria-label="see all fibre arts"></button>
+        <div class="gallery-cat-head">
+          <h2 class="gallery-cat-title">fibre arts</h2>
+          <span class="gallery-count" aria-hidden="true"></span>
+        </div>
+        <p class="gallery-cat-desc">embroidery, crochet, knit</p>
+      </li>
+      <li class="gallery-cat">
+        <button class="gallery-stack" type="button" data-dialog="gallery-vac" aria-haspopup="dialog" aria-label="see all visual arts council"></button>
+        <div class="gallery-cat-head">
+          <h2 class="gallery-cat-title">visual arts council</h2>
+          <span class="gallery-count" aria-hidden="true"></span>
+        </div>
+        <p class="gallery-cat-desc">posters, merch designs, etc. created for my highschool’s visual arts council!</p>
+      </li>
+      <li class="gallery-cat">
+        <button class="gallery-stack" type="button" data-dialog="gallery-game" aria-haspopup="dialog" aria-label="see all game concept art"></button>
+        <div class="gallery-cat-head">
+          <h2 class="gallery-cat-title">game concept art</h2>
+          <span class="gallery-count" aria-hidden="true"></span>
+        </div>
+        <p class="gallery-cat-desc">pixel art sprites &amp; backgrounds i drew for a game i built in summer 2024</p>
+      </li>
+      <li class="gallery-cat">
+        <button class="gallery-stack" type="button" data-dialog="gallery-paintings" aria-haspopup="dialog" aria-label="see all paintings"></button>
+        <div class="gallery-cat-head">
+          <h2 class="gallery-cat-title">paintings</h2>
+          <span class="gallery-count" aria-hidden="true"></span>
+        </div>
+        <p class="gallery-cat-desc">physical mediums (acrylic, watercolour)</p>
+      </li>
+    </ul>
   </main>
+
+  <!-- EDIT HERE - YOUR ARTWORK. One pop-up per category; its id matches a card's data-dialog above.
+       Layout from the Figma "Desktop - 3" frame: a dark full-screen collage. The FIRST piece is the
+       cover: it sits top left (and is the front of the category's card), with the title and
+       description right under it. The rest arrange themselves around it.
+       To add a piece, add one line like this (width/height = the image's size in pixels, so the
+       layout doesn't jump while it loads; data-caption = the short line shown under it when enlarged):
+         <figure class="gallery-piece"><img src="assets/gallery/my-piece.webp" width="1800" height="1200"
+           alt="What the piece shows, for screen readers" data-caption="short caption" loading="lazy"></figure>
+       Add "gallery-piece--wide" to the class to make a piece 1.5x as wide (good for big spreads).
+       The grey placeholder lines are stand-ins: delete them as you add real pieces. -->
+  <dialog class="gallery-dialog" id="gallery-sketchbook" aria-labelledby="gallery-sketchbook-title">
+    <div class="gallery-dialog-body">
+      <!-- method="dialog" makes this button close the pop-up without any JavaScript -->
+      <form method="dialog">
+        <button class="gallery-dialog-close" aria-label="Close">×</button>
+      </form>
+      <div class="gallery-board">
+        <figure class="gallery-piece"><img src="assets/gallery/sketchbook-japan.webp" width="1800" height="1240" alt="Sketchbook spread of travel drawings: a Japanese imperial palace, harp bridge, bonsai tree, elephant trunk rock, a Chinese gate and a Japanese street corner" data-caption="travel sketches: japanese imperial palace, harp bridge, bonsai tree &amp; more · summer 2026" loading="lazy"></figure>
+        <header class="gallery-intro">
+          <h2 id="gallery-sketchbook-title">sketchbook pages</h2>
+          <p class="gallery-dialog-desc">paper sketches + pencil, pen, or fountain pen + water brush</p>
+        </header>
+        <figure class="gallery-piece"><img src="assets/gallery/sketchbook-lighthouse.webp" width="922" height="1336" alt="Blue ink and wash painting of a lighthouse on rocks under swirling clouds" data-caption="lighthouse in the clouds · fountain pen + water brush · 26/08/2026" loading="lazy"></figure>
+        <figure class="gallery-piece"><img src="assets/gallery/sketchbook-cats.webp" width="1800" height="1354" alt="Two sketchbook pages of pencil cat sketches in different poses, with little sparkles" data-caption="cat studies · pencil" loading="lazy"></figure>
+        <figure class="gallery-piece"><img src="assets/gallery/sketchbook-tulips.webp" width="1800" height="1350" alt="Ink and wash sketch of four blue tulips with a handwritten quote about three methods of learning wisdom" data-caption="tulips + a quote on wisdom · fountain pen + water brush · 28/08/2026" loading="lazy"></figure>
+        <figure class="gallery-piece gallery-piece--wide"><img src="assets/gallery/sketchbook-budapest-toronto.webp" width="1800" height="1308" alt="Sketchbook spread with St. Stephen's Basilica in Budapest, a willow tree, a girl sitting and a boat at the Toronto Music Garden, surrounded by handwritten journal notes" data-caption="st. stephen’s basilica + toronto music garden · journal spread · 25/08/2026" loading="lazy"></figure>
+        <figure class="gallery-piece gallery-piece--wide"><img src="assets/gallery/sketchbook-toronto.webp" width="1800" height="1148" alt="Blue ink and wash sketch of the Toronto skyline with the CN Tower" data-caption="toronto skyline · fountain pen + water brush · 26/08/2026" loading="lazy"></figure>
+      </div>
+    </div>
+  </dialog>
+  <!-- Digital art (Figma "Desktop - 4"): brown palette, and the title sits in the middle
+       column under the 2nd piece instead of under the cover ("gallery-board--intro-middle").
+       Pieces fill in order: cover top left, then middle, then right, then each next piece
+       goes wherever there's room highest up. -->
+  <dialog class="gallery-dialog gallery-dialog--digital" id="gallery-digital" aria-labelledby="gallery-digital-title">
+    <div class="gallery-dialog-body">
+      <!-- method="dialog" makes this button close the pop-up without any JavaScript -->
+      <form method="dialog">
+        <button class="gallery-dialog-close" aria-label="Close">×</button>
+      </form>
+      <div class="gallery-board gallery-board--intro-middle">
+        <figure class="gallery-piece"><img src="assets/gallery/digital-portraits.webp" width="1600" height="1600" alt="Digital painting of two portraits of a girl with shoulder-length brown hair against a light blue background" data-caption="portrait studies · procreate" loading="lazy"></figure>
+        <figure class="gallery-piece"><img src="assets/gallery/digital-girl-in-yellow.webp" width="1391" height="1800" alt="Digital painting of a girl with wavy auburn hair in a yellow jacket holding a sketchbook, against a blurred teal background" data-caption="girl in yellow · procreate" loading="lazy"></figure>
+        <figure class="gallery-piece"><img src="assets/gallery/digital-portrait-study.webp" width="1217" height="1536" alt="Digital portrait of a girl with long brown hair, glossy dark red lips and halftone shading" data-caption="portrait study from a reference photo · procreate" loading="lazy"></figure>
+        <header class="gallery-intro">
+          <h2 id="gallery-digital-title">digital art</h2>
+          <p class="gallery-dialog-desc">portrait studies exploring light + composition. created on procreate!</p>
+        </header>
+        <figure class="gallery-piece"><img src="assets/gallery/digital-outfit.webp" width="1600" height="1600" alt="Mirror selfie in a white knit sweater and wide-leg jeans holding a coffee, next to a digital painting of the same look" data-caption="outfit study: photo → painting · procreate" loading="lazy"></figure>
+        <figure class="gallery-piece"><img src="assets/gallery/digital-takoyaki.webp" width="1400" height="1400" alt="Digital painting of a takoyaki ball on a stick, topped with sauce, mayo, bonito flakes and green onion" data-caption="takoyaki · procreate" loading="lazy"></figure>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="gallery-dialog" id="gallery-fibre" aria-labelledby="gallery-fibre-title">
+    <div class="gallery-dialog-body">
+      <!-- method="dialog" makes this button close the pop-up without any JavaScript -->
+      <form method="dialog">
+        <button class="gallery-dialog-close" aria-label="Close">×</button>
+      </form>
+      <div class="gallery-board">
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <header class="gallery-intro">
+          <h2 id="gallery-fibre-title">fibre arts</h2>
+          <p class="gallery-dialog-desc">embroidery, crochet, knit</p>
+        </header>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="gallery-dialog" id="gallery-vac" aria-labelledby="gallery-vac-title">
+    <div class="gallery-dialog-body">
+      <!-- method="dialog" makes this button close the pop-up without any JavaScript -->
+      <form method="dialog">
+        <button class="gallery-dialog-close" aria-label="Close">×</button>
+      </form>
+      <div class="gallery-board">
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <header class="gallery-intro">
+          <h2 id="gallery-vac-title">visual arts council</h2>
+          <p class="gallery-dialog-desc">posters, merch designs, etc. created for my highschool’s visual arts council!</p>
+        </header>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="gallery-dialog" id="gallery-game" aria-labelledby="gallery-game-title">
+    <div class="gallery-dialog-body">
+      <!-- method="dialog" makes this button close the pop-up without any JavaScript -->
+      <form method="dialog">
+        <button class="gallery-dialog-close" aria-label="Close">×</button>
+      </form>
+      <div class="gallery-board">
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <header class="gallery-intro">
+          <h2 id="gallery-game-title">game concept art</h2>
+          <p class="gallery-dialog-desc">pixel art sprites &amp; backgrounds i drew for a game i built in summer 2024</p>
+        </header>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="gallery-dialog" id="gallery-paintings" aria-labelledby="gallery-paintings-title">
+    <div class="gallery-dialog-body">
+      <!-- method="dialog" makes this button close the pop-up without any JavaScript -->
+      <form method="dialog">
+        <button class="gallery-dialog-close" aria-label="Close">×</button>
+      </form>
+      <div class="gallery-board">
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <header class="gallery-intro">
+          <h2 id="gallery-paintings-title">paintings</h2>
+          <p class="gallery-dialog-desc">physical mediums (acrylic, watercolour)</p>
+        </header>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+        <figure class="gallery-piece gallery-piece--placeholder"></figure>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Enlarged view: clicking a piece in a pop-up shows it big here, with its caption underneath.
+       script.js fills it in. The arrow buttons (or the left/right arrow keys) step through the
+       other pieces in the same category; clicking anywhere else (or Esc) closes it. -->
+  <dialog class="gallery-viewer" aria-label="Enlarged artwork">
+    <form method="dialog">
+      <button class="gallery-viewer-close" aria-label="Close">×</button>
+    </form>
+    <button class="gallery-viewer-nav gallery-viewer-nav--prev" type="button" aria-label="Previous piece">‹</button>
+    <button class="gallery-viewer-nav gallery-viewer-nav--next" type="button" aria-label="Next piece">›</button>
+    <figure>
+      <img class="gallery-viewer-img" src="" alt="">
+      <figcaption class="gallery-viewer-caption"></figcaption>
+    </figure>
+  </dialog>
   <!-- Makes the "lets connect!" dropdown open and close -->
   <script src="script.js"></script>
 </body>
